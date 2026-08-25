@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZimLumen · Location Intelligence</title>
+  <meta name="description" content="Premium GIS location intelligence dashboard for Zimbabwe." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-orb"></div>
+    <p class="loading-title">ZimLumen</p>
+    <p class="loading-sub">Loading location intelligence…</p>
+    <div class="loading-bar"><span></span></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="globe-2"></i>
+        </span>
+        <div>
+          <h1>ZimLumen</h1>
+          <p>Zimbabwe Location Intelligence</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="live-pill"><span class="pulse-dot"></span> Live GIS</span>
+        <span class="meta-chip"><i data-lucide="map-pin"></i> 15°–22°S · 25°–33°E</span>
+      </div>
+    </header>
+
+    <aside class="sidebar sidebar-left glass" aria-label="Filters">
+      <div class="panel-head">
+        <i data-lucide="sliders-horizontal"></i>
+        <h2>Filters</h2>
+      </div>
+
+      <label class="search-wrap">
+        <i data-lucide="search"></i>
+        <input id="search-input" type="search" placeholder="Search locations…" autocomplete="off" />
+      </label>
+
+      <p class="section-label">Categories</p>
+      <div id="category-filters" class="category-filters"></div>
+
+      <p class="section-label">Coverage</p>
+      <div class="stat-grid">
+        <article class="stat-card">
+          <div class="stat-icon cyan"><i data-lucide="map-pinned"></i></div>
+          <div>
+            <p class="stat-value" id="stat-total">0</p>
+            <p class="stat-label">Total Points</p>
+          </div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon orange"><i data-lucide="layers"></i></div>
+          <div>
+            <p class="stat-value" id="stat-categories">0</p>
+            <p class="stat-label">Categories</p>
+          </div>
+        </article>
+        <article class="stat-card wide">
+          <div class="stat-icon cyan"><i data-lucide="calendar-clock"></i></div>
+          <div>
+            <p class="stat-value" id="stat-updated">—</p>
+            <p class="stat-label">Last Updated</p>
+          </div>
+        </article>
+      </div>
+    </aside>
+
+    <main class="map-column">
+      <div class="layer-bar glass" role="toolbar" aria-label="Map layers">
+        <button class="layer-btn active" data-layer="All" type="button">
+          <i data-lucide="layers-2"></i> All Points
+        </button>
+        <button class="layer-btn" data-layer="Health" type="button">
+          <i data-lucide="heart-pulse"></i> Health
+        </button>
+        <button class="layer-btn" data-layer="Education" type="button">
+          <i data-lucide="graduation-cap"></i> Education
+        </button>
+        <button class="layer-btn" data-layer="Business" type="button">
+          <i data-lucide="briefcase"></i> Business
+        </button>
+        <button class="layer-btn" data-layer="Tourism" type="button">
+          <i data-lucide="palmtree"></i> Tourism
+        </button>
+      </div>
+
+      <div id="map" class="map"></div>
+
+      <div class="legend glass" aria-label="Map legend">
+        <p>Legend</p>
+        <ul>
+          <li><span class="swatch health"></span> Health</li>
+          <li><span class="swatch education"></span> Education</li>
+          <li><span class="swatch business"></span> Business</li>
+          <li><span class="swatch tourism"></span> Tourism</li>
+        </ul>
+      </div>
+    </main>
+
+    <aside class="sidebar sidebar-right glass" aria-label="Details">
+      <div class="panel-head">
+        <i data-lucide="info"></i>
+        <h2>Details</h2>
+      </div>
+
+      <article id="detail-card" class="detail-card empty">
+        <div class="detail-placeholder">
+          <i data-lucide="mouse-pointer-click"></i>
+          <h3>Select a location</h3>
+          <p>Click a marker to inspect coordinates, category, and intelligence value.</p>
+        </div>
+        <div class="detail-body" hidden>
+          <div class="detail-hero">
+            <span id="detail-icon" class="detail-icon"></span>
+            <div>
+              <p id="detail-category" class="detail-cat"></p>
+              <h3 id="detail-name"></h3>
+            </div>
+          </div>
+          <p id="detail-description" class="detail-desc"></p>
+          <dl class="detail-meta">
+            <div><dt>City</dt><dd id="detail-city"></dd></div>
+            <div><dt>Latitude</dt><dd id="detail-lat"></dd></div>
+            <div><dt>Longitude</dt><dd id="detail-lng"></dd></div>
+            <div><dt>Value</dt><dd id="detail-value"></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <div class="panel-head about-head">
+        <i data-lucide="flag"></i>
+        <h2>About Zimbabwe</h2>
+      </div>
+      <article class="about-card">
+        <p class="about-lead">Zimbabwe GIS Data</p>
+        <p class="about-copy">Landlocked Southern African state spanning the Highveld, Great Dyke, and Zambezi–Limpopo basins. This layer samples health, education, commerce, and tourism assets for location intelligence.</p>
+        <div class="about-stats">
+          <div><span id="about-provinces">10</span><small>Provinces</small></div>
+          <div><span id="about-area">390,757</span><small>km² land</small></div>
+          <div><span id="about-pop">15.2M</span><small>Population</small></div>
+          <div><span id="about-cities">8</span><small>Major cities</small></div>
+        </div>
+      </article>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
