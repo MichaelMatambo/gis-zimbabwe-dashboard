@@ -1,13 +1,14 @@
 const CATEGORY_META = {
-  Health: { color: "#00D4FF", icon: "heart-pulse" },
-  Education: { color: "#7C6CFF", icon: "graduation-cap" },
-  Business: { color: "#FF6B35", icon: "briefcase" },
-  Tourism: { color: "#3DFFB0", icon: "palmtree" }
+  Health: { color: "#E0664C", icon: "heart-pulse" },
+  Education: { color: "#7E93D9", icon: "graduation-cap" },
+  Business: { color: "#D99A3D", icon: "briefcase" },
+  Tourism: { color: "#49AD7C", icon: "palmtree" }
 };
 
 const state = {
   points: [],
   lastUpdated: "",
+  crs: "EPSG:4326",
   activeCategory: "All",
   search: ""
 };
@@ -22,6 +23,8 @@ const els = {
   total: document.getElementById("stat-total"),
   categories: document.getElementById("stat-categories"),
   updated: document.getElementById("stat-updated"),
+  crsLabel: document.getElementById("crs-label"),
+  cursorCoord: document.getElementById("cursor-coord"),
   detailCard: document.getElementById("detail-card"),
   placeholder: document.querySelector(".detail-placeholder"),
   detailBody: document.querySelector(".detail-body"),
@@ -39,6 +42,11 @@ const els = {
   aboutCities: document.getElementById("about-cities")
 };
 
+function formatCoord(value, positiveSuffix, negativeSuffix) {
+  const suffix = value >= 0 ? positiveSuffix : negativeSuffix;
+  return `${Math.abs(value).toFixed(2)}°${suffix}`;
+}
+
 function initMap() {
   map = L.map("map", {
     zoomControl: true,
@@ -51,18 +59,26 @@ function initMap() {
     maxZoom: 19
   }).addTo(map);
 
+  L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
+
+  map.on("mousemove", (e) => {
+    const lat = formatCoord(e.latlng.lat, "N", "S");
+    const lng = formatCoord(e.latlng.lng, "E", "W");
+    els.cursorCoord.textContent = `${lat}, ${lng}`;
+  });
+
   clusterGroup = L.markerClusterGroup({
     showCoverageOnHover: false,
-    maxClusterRadius: 48,
+    maxClusterRadius: 46,
     spiderfyOnMaxZoom: true
   });
   map.addLayer(clusterGroup);
 }
 
 function createMarker(point) {
-  const color = CATEGORY_META[point.category]?.color || "#00D4FF";
+  const color = CATEGORY_META[point.category]?.color || "#4FA694";
   const marker = L.circleMarker([point.latitude, point.longitude], {
-    radius: 9,
+    radius: 8,
     color,
     weight: 2,
     fillColor: color,
@@ -71,7 +87,7 @@ function createMarker(point) {
   });
 
   marker.bindPopup(`
-    <p class="popup-cat">${point.category}</p>
+    <p class="popup-cat">${point.category} · ${point.city}</p>
     <p class="popup-title">${point.name}</p>
     <p>${point.description}</p>
   `);
@@ -141,8 +157,8 @@ function showDetails(point) {
   els.detailName.textContent = point.name;
   els.detailDescription.textContent = point.description;
   els.detailCity.textContent = point.city;
-  els.detailLat.textContent = point.latitude.toFixed(4);
-  els.detailLng.textContent = point.longitude.toFixed(4);
+  els.detailLat.textContent = formatCoord(point.latitude, "N", "S");
+  els.detailLng.textContent = formatCoord(point.longitude, "E", "W");
   els.detailValue.textContent = Number(point.value).toLocaleString();
   els.detailIcon.innerHTML = `<i data-lucide="${meta.icon}"></i>`;
   els.detailIcon.style.color = meta.color;
@@ -152,8 +168,7 @@ function showDetails(point) {
 }
 
 function fillAboutStats() {
-  const jitter = (n) => n;
-  els.aboutProvinces.textContent = jitter(10);
+  els.aboutProvinces.textContent = 10;
   els.aboutArea.textContent = "390,757";
   els.aboutPop.textContent = "15.2M";
   els.aboutCities.textContent = new Set(state.points.map((p) => p.city)).size;
@@ -182,12 +197,14 @@ async function loadData() {
   const data = await res.json();
   state.points = data.points || [];
   state.lastUpdated = data.lastUpdated || "—";
+  state.crs = data.crs || "EPSG:4326";
 }
 
 function updateStats() {
   els.total.textContent = state.points.length;
   els.categories.textContent = Object.keys(CATEGORY_META).length;
   els.updated.textContent = state.lastUpdated;
+  els.crsLabel.textContent = state.crs.split(" ")[0];
 }
 
 async function boot() {
