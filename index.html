@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZimLumen · Location Intelligence</title>
-  <meta name="description" content="Premium GIS location intelligence dashboard for Zimbabwe." />
+  <meta name="description" content="Cartographic location intelligence dashboard for Zimbabwe." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -17,9 +17,11 @@
 </head>
 <body>
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
-    <div class="loading-orb"></div>
+    <div class="loading-mark">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L44 24 L24 44 L4 24 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="24" cy="24" r="3.4" fill="currentColor"/></svg>
+    </div>
     <p class="loading-title">ZimLumen</p>
-    <p class="loading-sub">Loading location intelligence…</p>
+    <p class="loading-sub">Surveying location intelligence layer…</p>
     <div class="loading-bar"><span></span></div>
   </div>
 
@@ -27,55 +29,47 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <i data-lucide="globe-2"></i>
+          <svg viewBox="0 0 32 32"><path d="M16 3 L29 16 L16 29 L3 16 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
         </span>
         <div>
           <h1>ZimLumen</h1>
-          <p>Zimbabwe Location Intelligence</p>
+          <p>Zimbabwe · Location Intelligence Survey</p>
         </div>
       </div>
       <div class="topbar-meta">
-        <span class="live-pill"><span class="pulse-dot"></span> Live GIS</span>
-        <span class="meta-chip"><i data-lucide="map-pin"></i> 15°–22°S · 25°–33°E</span>
+        <span class="meta-chip crs-chip"><i data-lucide="compass"></i> <span id="crs-label">EPSG:4326</span></span>
+        <span class="meta-chip coord-chip"><i data-lucide="crosshair"></i> <span id="cursor-coord">15.00°S, 29.00°E</span></span>
+        <span class="live-pill"><span class="pulse-dot"></span> Live layer</span>
       </div>
     </header>
 
     <aside class="sidebar sidebar-left glass" aria-label="Filters">
       <div class="panel-head">
-        <i data-lucide="sliders-horizontal"></i>
-        <h2>Filters</h2>
+        <span class="panel-index">01</span>
+        <h2>Survey filters</h2>
       </div>
 
       <label class="search-wrap">
         <i data-lucide="search"></i>
-        <input id="search-input" type="search" placeholder="Search locations…" autocomplete="off" />
+        <input id="search-input" type="search" placeholder="Find a location or town…" autocomplete="off" />
       </label>
 
-      <p class="section-label">Categories</p>
+      <p class="section-label">Category</p>
       <div id="category-filters" class="category-filters"></div>
 
       <p class="section-label">Coverage</p>
       <div class="stat-grid">
         <article class="stat-card">
-          <div class="stat-icon cyan"><i data-lucide="map-pinned"></i></div>
-          <div>
-            <p class="stat-value" id="stat-total">0</p>
-            <p class="stat-label">Total Points</p>
-          </div>
+          <p class="stat-value" id="stat-total">0</p>
+          <p class="stat-label">Points mapped</p>
         </article>
         <article class="stat-card">
-          <div class="stat-icon orange"><i data-lucide="layers"></i></div>
-          <div>
-            <p class="stat-value" id="stat-categories">0</p>
-            <p class="stat-label">Categories</p>
-          </div>
+          <p class="stat-value" id="stat-categories">0</p>
+          <p class="stat-label">Layers</p>
         </article>
         <article class="stat-card wide">
-          <div class="stat-icon cyan"><i data-lucide="calendar-clock"></i></div>
-          <div>
-            <p class="stat-value" id="stat-updated">—</p>
-            <p class="stat-label">Last Updated</p>
-          </div>
+          <p class="stat-value mono-value" id="stat-updated">—</p>
+          <p class="stat-label">Survey date</p>
         </article>
       </div>
     </aside>
@@ -83,7 +77,7 @@
     <main class="map-column">
       <div class="layer-bar glass" role="toolbar" aria-label="Map layers">
         <button class="layer-btn active" data-layer="All" type="button">
-          <i data-lucide="layers-2"></i> All Points
+          <i data-lucide="layers-2"></i> All
         </button>
         <button class="layer-btn" data-layer="Health" type="button">
           <i data-lucide="heart-pulse"></i> Health
@@ -102,7 +96,6 @@
       <div id="map" class="map"></div>
 
       <div class="legend glass" aria-label="Map legend">
-        <p>Legend</p>
         <ul>
           <li><span class="swatch health"></span> Health</li>
           <li><span class="swatch education"></span> Education</li>
@@ -114,15 +107,15 @@
 
     <aside class="sidebar sidebar-right glass" aria-label="Details">
       <div class="panel-head">
-        <i data-lucide="info"></i>
-        <h2>Details</h2>
+        <span class="panel-index">02</span>
+        <h2>Field record</h2>
       </div>
 
       <article id="detail-card" class="detail-card empty">
         <div class="detail-placeholder">
-          <i data-lucide="mouse-pointer-click"></i>
-          <h3>Select a location</h3>
-          <p>Click a marker to inspect coordinates, category, and intelligence value.</p>
+          <i data-lucide="map-pin"></i>
+          <h3>No point selected</h3>
+          <p>Click any marker to open its survey record — category, coordinates, and intelligence value.</p>
         </div>
         <div class="detail-body" hidden>
           <div class="detail-hero">
@@ -135,25 +128,24 @@
           <p id="detail-description" class="detail-desc"></p>
           <dl class="detail-meta">
             <div><dt>City</dt><dd id="detail-city"></dd></div>
+            <div><dt>Value</dt><dd id="detail-value"></dd></div>
             <div><dt>Latitude</dt><dd id="detail-lat"></dd></div>
             <div><dt>Longitude</dt><dd id="detail-lng"></dd></div>
-            <div><dt>Value</dt><dd id="detail-value"></dd></div>
           </dl>
         </div>
       </article>
 
       <div class="panel-head about-head">
-        <i data-lucide="flag"></i>
-        <h2>About Zimbabwe</h2>
+        <span class="panel-index">03</span>
+        <h2>Territory notes</h2>
       </div>
       <article class="about-card">
-        <p class="about-lead">Zimbabwe GIS Data</p>
-        <p class="about-copy">Landlocked Southern African state spanning the Highveld, Great Dyke, and Zambezi–Limpopo basins. This layer samples health, education, commerce, and tourism assets for location intelligence.</p>
+        <p class="about-copy">A landlocked Highveld plateau bounded by the Zambezi and Limpopo basins, cut by the mineral-rich Great Dyke. This layer samples health, education, commerce, and tourism assets across all ten provinces.</p>
         <div class="about-stats">
           <div><span id="about-provinces">10</span><small>Provinces</small></div>
           <div><span id="about-area">390,757</span><small>km² land</small></div>
           <div><span id="about-pop">15.2M</span><small>Population</small></div>
-          <div><span id="about-cities">8</span><small>Major cities</small></div>
+          <div><span id="about-cities">8</span><small>Towns in layer</small></div>
         </div>
       </article>
     </aside>
